@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ Lý Dịch Truyện AI - Truyện Chữ & Truyện Tranh</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Comic+Neue:wght@700&display=swap');
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+    }
+    .comic-font {
+      font-family: 'Comic Neue', 'Be Vietnam Pro', sans-serif;
+    }
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Header & Cấu hình API Key -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow">
+          <i class="fa-solid fa-book-open-reader"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">Trợ Lý Dịch Truyện AI</h1>
+          <p class="text-xs text-slate-500">Hỗ trợ Truyện Chữ & Truyện Tranh (Manga/Manhwa/Comic)</p>
+        </div>
+      </div>
+
+      <!-- Nhập API Key -->
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-72">
+          <i class="fa-solid fa-key absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="Nhập Gemini API Key (AIza...)"
+            class="w-full pl-8 pr-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50"
+          />
+        </div>
+        <button
+          id="saveKeyBtn"
+          class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium rounded-lg transition cursor-pointer whitespace-nowrap"
+        >
+          Lưu Key
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 flex gap-6 border-t border-slate-100">
+      <button
+        id="tabNovelBtn"
+        class="py-2.5 text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 flex items-center gap-2 cursor-pointer"
+      >
+        <i class="fa-solid fa-align-left"></i> Dịch Truyện Chữ
+      </button>
+      <button
+        id="tabComicBtn"
+        class="py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 cursor-pointer"
+      >
+        <i class="fa-solid fa-images"></i> Dịch Truyện Tranh
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== TAB 1: DỊCH TRUYỆN CHỮ ==================== -->
+    <section id="novelSection" class="space-y-4">
+      <!-- Thanh công cụ tùy chọn -->
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Ngôn ngữ gốc</label>
+            <select id="sourceLang" class="text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Tự động nhận diện">Tự động nhận diện</option>
+              <option value="Tiếng Trung (Convert/Raw)">Tiếng Trung (Raw)</option>
+              <option value="Tiếng Anh">Tiếng Anh</option>
+              <option value="Tiếng Nhật">Tiếng Nhật</option>
+              <option value="Tiếng Hàn">Tiếng Hàn</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-500 mb-0.5">Văn phong dịch</label>
+            <select id="novelStyle" class="text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Tự nhiên, hiện đại, mượt mà">Tự nhiên / Hiện đại</option>
+              <option value="Tiên hiệp, Huyền huyễn (dùng từ Hán Việt chuẩn xác, xưng hô huynh/đệ, tại hạ/các hạ)">Tiên hiệp / Hán Việt</option>
+              <option value="Ngôn tình, lãng mạn, giàu cảm xúc">Ngôn tình / Lãng mạn</option>
+              <option value="Kiếm hiệp cổ trang hào sảng">Kiếm hiệp cổ trang</option>
+              <option value="Light Novel Nhật Bản trẻ trung, giữ nguyên hậu tố -san, -kun nếu cần">Light Novel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="sampleNovelBtn" class="px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition cursor-pointer">
+            Dán văn bản mẫu
+          </button>
+          <button id="translateNovelBtn" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Dịch Truyện
+          </button>
+        </div>
+      </div>
+
+      <!-- Khung soạn thảo 2 cột -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Cột trái: Văn bản gốc -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-[520px]">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Văn bản gốc (Raw / Convert)</span>
+            <button id="clearNovelBtn" class="text-xs text-slate-400 hover:text-rose-500 cursor-pointer">
+              <i class="fa-solid fa-trash-can"></i> Xóa
+            </button>
+          </div>
+          <textarea
+            id="novelInput"
+            placeholder="Dán nội dung chương truyện cần dịch vào đây..."
+            class="flex-1 w-full p-4 resize-none focus:outline-none text-sm leading-relaxed text-slate-700 rounded-b-xl"
+          ></textarea>
+        </div>
+
+        <!-- Cột phải: Bản dịch -->
+        <div id="novelOutputContainer" class="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-[520px] transition-colors">
+          <div class="px-4 py-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600">Bản dịch Tiếng Việt</span>
+            <div class="flex items-center gap-1.5">
+              <button id="fontDownBtn" title="Giảm cỡ chữ" class="w-7 h-7 rounded hover:bg-slate-100 text-xs font-bold cursor-pointer">A-</button>
+              <button id="fontUpBtn" title="Tăng cỡ chữ" class="w-7 h-7 rounded hover:bg-slate-100 text-xs font-bold cursor-pointer">A+</button>
+              <button id="darkModeReadBtn" title="Chế độ đọc ban đêm" class="w-7 h-7 rounded hover:bg-slate-100 text-xs cursor-pointer">
+                <i class="fa-solid fa-moon"></i>
+              </button>
+              <button id="ttsBtn" title="Nghe đọc truyện" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-medium flex items-center gap-1 cursor-pointer">
+                <i class="fa-solid fa-volume-high"></i> <span>Đọc</span>
+              </button>
+              <button id="copyNovelBtn" title="Sao chép bản dịch" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-1 cursor-pointer">
+                <i class="fa-regular fa-copy"></i> <span>Chép</span>
+              </button>
+            </div>
+          </div>
+          <div
+            id="novelOutput"
+            class="flex-1 p-5 overflow-y-auto whitespace-pre-line leading-relaxed text-base text-slate-800"
+          >
+            <span class="text-slate-400 italic text-sm">Bản dịch sẽ hiển thị tại đây sau khi bạn bấm nút "Dịch Truyện"...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DỊCH TRUYỆN TRANH ==================== -->
+    <section id="comicSection" class="hidden space-y-4">
+      <!-- Thanh điều khiển truyện tranh -->
+      <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer transition flex items-center gap-2">
+            <i class="fa-solid fa-upload"></i> Tải trang truyện lên
+            <input type="file" id="comicFileInput" accept="image/*" class="hidden" />
+          </label>
+
+          <button id="sampleComicBtn" class="px-3 py-2 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition cursor-pointer">
+            Dùng trang mẫu
+          </button>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Thứ tự đọc:</span>
+            <select id="readingOrder" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="Phải sang Trái (Manga Nhật)">Phải ➔ Trái (Manga)</option>
+              <option value="Trái sang Phải (Manhwa / Comic)">Trái ➔ Phải (Manhwa / Comic)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="toggleOverlayBtn" class="px-3 py-2 text-xs font-medium border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer">
+            <i class="fa-solid fa-eye"></i> Ẩn/Hiện chữ dịch
+          </button>
+          <button id="translateComicBtn" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Nhận diện & Dịch
+          </button>
+          <button id="downloadComicBtn" class="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-download"></i> Tải ảnh đã dịch
+          </button>
+        </div>
+      </div>
+
+      <!-- Khu vực hiển thị ảnh & Danh sách thoại -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Cột trái: Khung ảnh + Lớp phủ thoại -->
+        <div class="lg:col-span-7 bg-slate-900 rounded-xl p-4 flex items-center justify-center min-h-[540px] relative overflow-auto">
+          <div id="comicPlaceholder" class="text-center text-slate-400 space-y-2">
+            <i class="fa-regular fa-image text-4xl"></i>
+            <p class="text-sm">Tải ảnh trang truyện (JPG, PNG, WEBP) hoặc bấm <b>"Dùng trang mẫu"</b></p>
+          </div>
+
+          <div id="comicStage" class="relative inline-block hidden shadow-2xl">
+            <img id="comicImage" src="" alt="Trang truyện" class="max-w-full max-h-[75vh] block rounded" />
+            <div id="overlayLayer" class="absolute inset-0"></div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Chỉnh sửa thoại theo thời gian thực -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col h-[540px]">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Danh sách bóng thoại</span>
+            <span id="bubbleCount" class="text-xs bg-indigo-50 text-indigo-600 px-2 py-0.5 rounded-full font-semibold">0 khung</span>
+          </div>
+          <div id="bubbleList" class="flex-1 p-4 overflow-y-auto space-y-3">
+            <p class="text-xs text-slate-400 italic text-center mt-10">
+              Chưa có dữ liệu thoại. Hãy tải ảnh lên và bấm "Nhận diện & Dịch".
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50"></div>
+
+  <script>
+    // ==================== KHỞI TẠO & TIỆN ÍCH ====================
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const savedKey = localStorage.getItem('gemini_api_key') || '';
+    apiKeyInput.value = savedKey;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2800);
+    }
+
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      const key = apiKeyInput.value.trim();
+      localStorage.setItem('gemini_api_key', key);
+      showToast(key ? 'Đã lưu Gemini API Key vào trình duyệt!' : 'Đã xóa API Key!');
+    });
+
+    function getApiKey() {
+      const key = apiKeyInput.value.trim() || localStorage.getItem('gemini_api_key');
+      if (!key) {
+        alert('Vui lòng nhập Gemini API Key ở góc trên bên phải trước khi dịch!');
+        apiKeyInput.focus();
+        return null;
+      }
+      return key;
+    }
+
+    // Chuyển Tab
+    const tabNovelBtn = document.getElementById('tabNovelBtn');
+    const tabComicBtn = document.getElementById('tabComicBtn');
+    const novelSection = document.getElementById('novelSection');
+    const comicSection = document.getElementById('comicSection');
+
+    tabNovelBtn.addEventListener('click', () => {
+      novelSection.classList.remove('hidden');
+      comicSection.classList.add('hidden');
+      tabNovelBtn.classList.add('border-indigo-600', 'text-indigo-600');
+      tabNovelBtn.classList.remove('border-transparent', 'text-slate-500');
+      tabComicBtn.classList.remove('border-indigo-600', 'text-indigo-600');
+      tabComicBtn.classList.add('border-transparent', 'text-slate-500');
+    });
+
+    tabComicBtn.addEventListener('click', () => {
+      comicSection.classList.remove('hidden');
+      novelSection.classList.add('hidden');
+      tabComicBtn.classList.add('border-indigo-600', 'text-indigo-600');
+      tabComicBtn.classList.remove('border-transparent', 'text-slate-500');
+      tabNovelBtn.classList.remove('border-indigo-600', 'text-indigo-600');
+      tabNovelBtn.classList.add('border-transparent', 'text-slate-500');
+    });
+
+    // ==================== LOGIC DỊCH TRUYỆN CHỮ ====================
+    let currentFontSize = 16;
+    let isDarkRead = false;
+    const novelOutput = document.getElementById('novelOutput');
+    const novelOutputContainer = document.getElementById('novelOutputContainer');
+
+    document.getElementById('sampleNovelBtn').addEventListener('click', () => {
+      document.getElementById('novelInput').value =
+        "夜色如墨，青云山巅寒风凛冽。林凡手持长剑，目光冷峻地看着眼前的黑衣人。\n“交出九转金丹，今日尚可留你一具全尸！”黑衣人冷笑道。\n林凡嘴角微微上扬，体内灵力瞬间爆发：“想要金丹，那就看你有没有这个本事了！”";
+      document.getElementById('novelStyle').selectedIndex = 1;
+    });
+
+    document.getElementById('clearNovelBtn').addEventListener('click', () => {
+      document.getElementById('novelInput').value = '';
+    });
+
+    document.getElementById('fontUpBtn').addEventListener('click', () => {
+      if (currentFontSize < 26) {
+        currentFontSize += 2;
+        novelOutput.style.fontSize = currentFontSize + 'px';
+      }
+    });
+
+    document.getElementById('fontDownBtn').addEventListener('click', () => {
+      if (currentFontSize > 12) {
+        currentFontSize -= 2;
+        novelOutput.style.fontSize = currentFontSize + 'px';
+      }
+    });
+
+    document.getElementById('darkModeReadBtn').addEventListener('click', () => {
+      isDarkRead = !isDarkRead;
+      if (isDarkRead) {
+        novelOutputContainer.classList.replace('bg-white', 'bg-slate-900');
+        novelOutputContainer.classList.replace('border-slate-200', 'border-slate-700');
+        novelOutput.classList.replace('text-slate-800', 'text-slate-200');
+      } else {
+        novelOutputContainer.classList.replace('bg-slate-900', 'bg-white');
+        novelOutputContainer.classList.replace('border-slate-700', 'border-slate-200');
+        novelOutput.classList.replace('text-slate-200', 'text-slate-800');
+      }
+    });
+
+    document.getElementById('copyNovelBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(novelOutput.innerText);
+      showToast('Đã sao chép bản dịch!');
+    });
+
+    // Đọc TTS
+    document.getElementById('ttsBtn').addEventListener('click', () => {
+      if (window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        showToast('Đã dừng đọc');
+        return;
+      }
+      const text = novelOutput.innerText.trim();
+      if (!text || text.includes('Bản dịch sẽ hiển thị tại đây')) return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'vi-VN';
+      utterance.rate = 1.05;
+      window.speechSynthesis.speak(utterance);
+      showToast('Đang đọc bản dịch...');
+    });
+
+    // Gọi Gemini API dịch truyện chữ
+    document.getElementById('translateNovelBtn').addEventListener('click', async () => {
+      const apiKey = getApiKey();
+      if (!apiKey) return;
+
+      const rawText = document.getElementById('novelInput').value.trim();
+      if (!rawText) {
+        showToast('Vui lòng nhập nội dung cần dịch!');
+        return;
+      }
+
+      const sourceLang = document.getElementById('sourceLang').value;
+      const style = document.getElementById('novelStyle').value;
+      const btn = document.getElementById('translateNovelBtn');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang dịch...';
+      novelOutput.innerHTML = '<span class="text-indigo-500 animate-pulse">AI đang phân tích ngữ cảnh và dịch thuật...</span>';
+
+      const prompt = `Bạn là biên dịch viên tiểu thuyết chuyên nghiệp. Hãy dịch đoạn truyện sau sang tiếng Việt.
+- Ngôn ngữ nguồn: ${sourceLang}
+- Văn phong yêu cầu: ${style}
+- Yêu cầu: Giữ nguyên định dạng xuống dòng, dịch mượt mà, giàu hình ảnh, xưng hô nhất quán theo ngữ cảnh nhân vật. Chỉ trả về nội dung bản dịch, không thêm lời mở đầu hay giải thích.
+
+Nội dung cần dịch:
+${rawText}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const translated = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Không nhận được phản hồi.';
+        novelOutput.textContent = translated.trim();
+      } catch (err) {
+        novelOutput.innerHTML = `<span class="text-rose-500">Lỗi: ${err.message}</span>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Dịch Truyện';
+      }
+    });
+
+    // ==================== LOGIC DỊCH TRUYỆN TRANH ====================
+    let currentImageBase64 = '';
+    let currentImageMime = 'image/png';
+    let bubblesData = [];
+    let showOverlay = true;
+
+    const comicImage = document.getElementById('comicImage');
+    const comicStage = document.getElementById('comicStage');
+    const comicPlaceholder = document.getElementById('comicPlaceholder');
+    const overlayLayer = document.getElementById('overlayLayer');
+    const bubbleList = document.getElementById('bubbleList');
+
+    // Tải ảnh từ máy
+    document.getElementById('comicFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      currentImageMime = file.type || 'image/png';
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        loadComicImage(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Tạo ảnh manga mẫu bằng Canvas để test ngay
+    document.getElementById('sampleComicBtn').addEventListener('click', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+
+      // Nền trang truyện
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, 600, 800);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, 560, 360);
+      ctx.strokeRect(20, 400, 560, 380);
+
+      // Bóng thoại 1 (Phải trên)
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(430, 120, 110, 65, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('お前はもう', 430, 115);
+      ctx.fillText('逃げられない！', 430, 142);
+
+      // Bóng thoại 2 (Trái dưới)
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(180, 520, 120, 70, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('な、なんだと！？', 180, 515);
+      ctx.fillText('この力は…！', 180, 545);
+
+      currentImageMime = 'image/png';
+      loadComicImage(canvas.toDataURL('image/png'));
+      showToast('Đã tạo trang truyện mẫu!');
+    });
+
+    function loadComicImage(dataUrl) {
+      currentImageBase64 = dataUrl.split(',')[1];
+      comicImage.src = dataUrl;
+      comicPlaceholder.classList.add('hidden');
+      comicStage.classList.remove('hidden');
+      bubblesData = [];
+      renderBubbles();
+    }
+
+    document.getElementById('toggleOverlayBtn').addEventListener('click', () => {
+      showOverlay = !showOverlay;
+      overlayLayer.style.display = showOverlay ? 'block' : 'none';
+    });
+
+    // Render lớp phủ & danh sách chỉnh sửa
+    function renderBubbles() {
+      overlayLayer.innerHTML = '';
+      bubbleList.innerHTML = '';
+      document.getElementById('bubbleCount').textContent = `${bubblesData.length} khung`;
+
+      if (bubblesData.length === 0) {
+        bubbleList.innerHTML = '<p class="text-xs text-slate-400 italic text-center mt-10">Chưa có khung thoại nào được hiển thị.</p>';
+        return;
+      }
+
+      bubblesData.forEach((b, index) => {
+        // 1. Tạo lớp phủ trên ảnh (tọa độ chuẩn hóa 0-1000 từ Gemini)
+        const [ymin, xmin, ymax, xmax] = b.box_2d;
+        const box = document.createElement('div');
+        box.style.top = `${ymin / 10}%`;
+        box.style.left = `${xmin / 10}%`;
+        box.style.height = `${(ymax - ymin) / 10}%`;
+        box.style.width = `${(xmax - xmin) / 10}%`;
+        box.className = 'absolute bg-white/95 border border-indigo-400 rounded-xl shadow-sm flex items-center justify-center p-1 text-center overflow-hidden select-none';
+
+        const span = document.createElement('span');
+        span.className = 'comic-font text-slate-900 font-bold leading-tight break-words';
+        span.style.fontSize = 'clamp(9px, 1.1vw, 14px)';
+        span.textContent = b.translated;
+        box.appendChild(span);
+        overlayLayer.appendChild(box);
+
+        // 2. Tạo thẻ chỉnh sửa bên cột phải
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-lg border border-slate-200 bg-slate-50 space-y-1.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span class="font-bold text-indigo-600">#${index + 1}</span>
+            <span class="truncate max-w-[220px]" title="${b.original}">Gốc: ${b.original}</span>
+          </div>
+          <textarea
+            data-idx="${index}"
+            rows="2"
+            class="bubble-edit w-full text-xs p-2 border border-slate-300 rounded bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >${b.translated}</textarea>
+        `;
+        bubbleList.appendChild(card);
+      });
+
+      // Lắng nghe sửa thoại trực tiếp
+      document.querySelectorAll('.bubble-edit').forEach((ta) => {
+        ta.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.idx);
+          bubblesData[idx].translated = e.target.value;
+          overlayLayer.children[idx].querySelector('span').textContent = e.target.value;
+        });
+      });
+    }
+
+    // Gọi Gemini Vision nhận diện tọa độ & dịch bóng thoại
+    document.getElementById('translateComicBtn').addEventListener('click', async () => {
+      const apiKey = getApiKey();
+      if (!apiKey) return;
+      if (!currentImageBase64) {
+        showToast('Vui lòng tải ảnh truyện lên trước!');
+        return;
+      }
+
+      const order = document.getElementById('readingOrder').value;
+      const btn = document.getElementById('translateComicBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang quét thoại...';
+
+      const prompt = `Phân tích trang truyện tranh này. Tìm tất cả các bóng thoại (speech bubbles) hoặc khung chữ dẫn truyện, sắp xếp theo thứ tự đọc: ${order}.
+Với mỗi khung chữ, trích xuất nội dung gốc, dịch sang tiếng Việt tự nhiên chuẩn văn phong truyện tranh, và trả về tọa độ bounding box [ymin, xmin, ymax, xmax] theo thang chuẩn hóa 0 đến 1000.
+Chỉ trả về JSON hợp lệ theo đúng cấu trúc mảng sau, không kèm markdown:
+[
+  {"original": "text gốc", "translated": "bản dịch tiếng Việt", "box_2d": [ymin, xmin, ymax, xmax]}
+]`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: currentImageMime, data: currentImageBase64 } }
+              ]
+            }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const rawJson = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        bubblesData = JSON.parse(rawJson);
+        renderBubbles();
+        showToast(`Đã dịch xong ${bubblesData.length} khung thoại!`);
+      } catch (err) {
+        alert('Lỗi nhận diện truyện tranh: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Nhận diện & Dịch';
+      }
+    });
+
+    // Xuất ảnh đã dịch về máy
+    document.getElementById('downloadComicBtn').addEventListener('click', () => {
+      if (!comicImage.src || comicStage.classList.contains('hidden')) {
+        showToast('Chưa có ảnh để tải xuống!');
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = comicImage.naturalWidth;
+      canvas.height = comicImage.naturalHeight;
+      const ctx = canvas.getContext('2d');
+
+      ctx.drawImage(comicImage, 0, 0);
+
+      bubblesData.forEach((b) => {
+        const [ymin, xmin, ymax, xmax] = b.box_2d;
+        const x = (xmin / 1000) * canvas.width;
+        const y = (ymin / 1000) * canvas.height;
+        const w = ((xmax - xmin) / 1000) * canvas.width;
+        const h = ((ymax - ymin) / 1000) * canvas.height;
+
+        // Vẽ nền trắng che chữ gốc
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Vẽ chữ tiếng Việt tự động xuống dòng
+        ctx.fillStyle = '#0f172a';
+        const fontSize = Math.max(14, Math.min(24, Math.floor(w / 9)));
+        ctx.font = `bold ${fontSize}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const words = b.translated.split(' ');
+        const lines = [];
+        let currentLine = '';
+        for (const word of words) {
+          const testLine = currentLine ? currentLine + ' ' + word : word;
+          if (ctx.measureText(testLine).width > w - 12 && currentLine) {
+            lines.push(currentLine);
+            currentLine = word;
+          } else {
+            currentLine = testLine;
+          }
+        }
+        if (currentLine) lines.push(currentLine);
+
+        const lineHeight = fontSize * 1.25;
+        const startY = y + h / 2 - ((lines.length - 1) * lineHeight) / 2;
+        lines.forEach((line, i) => {
+          ctx.fillText(line, x + w / 2, startY + i * lineHeight);
+        });
+      });
+
+      const link = document.createElement('a');
+      link.download = 'truyen-da-dich.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Đã tải ảnh đã dịch về máy!');
+    });
+  </script>
+</body>
+</html>
